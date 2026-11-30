@@ -271,6 +271,15 @@ button.adv .bang { position: absolute; top: -6px; right: -6px; width: 16px; heig
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
 .foot button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 8px 12px; min-height: 40px; font: inherit; cursor: pointer; }
 .foot { flex-wrap: wrap; }
+/* Test start panel */
+.foot button.testbtn { color: #ffb020; border-color: #ffb020; }
+.testpanel { position: fixed; inset: 0; z-index: 50; background: rgba(5, 8, 20, .82); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+.testpanel[hidden] { display: none; }
+.testcard { background: var(--panel); border: 1px solid #ffb020; border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; }
+.testcard label { display: block; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.testcard select { display: block; width: 100%; margin-top: 4px; min-height: 44px; background: var(--panel-hi); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 16px; padding: 0 10px; }
+.testacts { display: flex; gap: 10px; margin-top: 18px; }
+.testacts .act { flex: 1; }
 .footbtns { display: flex; flex-wrap: wrap; gap: 8px; }
 .art { display: block; width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px; background: var(--space); }
 svg.bv { display: block; width: 100%; height: auto; margin: 0 0 8px; }
@@ -419,8 +428,30 @@ button.act small.nohelp { opacity: .6; }
   </div>
 
   <div class="foot">
-    <span>Build 30: more star energy, fewer encounters, flagship retuned</span>
-    <span class="footbtns"><button id="soundBtn" type="button">Sound: all</button><button id="helpBtn" type="button">How to play</button><button id="recBtn" type="button">Record</button><button id="tuneBtn" type="button">Tuning</button><button id="newGame" type="button">New game</button></span>
+    <span>Build 31: fairer late-galaxy battles, percentage armour, average damage forecast</span>
+    <span class="footbtns"><button id="soundBtn" type="button">Sound: all</button><button id="helpBtn" type="button">How to play</button><button id="recBtn" type="button">Record</button><button id="tuneBtn" type="button">Tuning</button><button id="testBtn" type="button" class="testbtn">Test start</button><button id="newGame" type="button">New game</button></span>
+  </div>
+</div>
+
+<!-- Test start: begin a voyage part-way through, for play-testing. -->
+<div id="testPanel" class="testpanel" hidden>
+  <div class="testcard" role="dialog" aria-label="Test start">
+    <span class="label">Test start</span>
+    <h2>Start part-way through</h2>
+    <p class="lead">Begins a new voyage at a starbase in the galaxy you pick, with the ship, officers and story set to match. For play-testing: it replaces the voyage in progress.</p>
+    <label>Galaxy<select id="tsGalaxy"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5 (flagship at the gate)</option></select></label>
+    <label>Ship<select id="tsShip">
+      <option value="bare">Bare: no upgrades</option>
+      <option value="typical" selected>Typical: as a bot arrives</option>
+      <option value="strong">Strong: well upgraded</option>
+      <option value="maxed">Maxed: everything</option>
+    </select></label>
+    <label>Story so far<select id="tsStory">
+      <option value="0">Going badly (0 points a chapter)</option>
+      <option value="1" selected>Steady (1 point a chapter)</option>
+      <option value="2">Going well (2 points a chapter)</option>
+    </select></label>
+    <div class="testacts"><button type="button" id="tsGo" class="act">Start test voyage</button><button type="button" id="tsClose" class="act second">Close</button></div>
   </div>
 </div>
 
@@ -454,10 +485,10 @@ button.act small.nohelp { opacity: .6; }
     ARC_TIERS: [2, 5, 7, 9], ARC_MISS: 1, ARC_HULL: [1.08, .94, .88, .78, .66], ARC_SHIELD: [1, .94, .66, .59, .55],
     BASE_CAP: 1000, RAID_DMG0: 30, RAID_DMG1: 80, RAID_DMG2: 150, RAID_SHARE: .5, RAID_FROM_BY_GALAXY: [5, 4, 3, 2, 2], RELIEF_MATS: 25, RELIEF_HULL: 10, LAST_BASE_MIN: 100,
     AWAY_COST: 20, AST_MINES: 2, AST_MAT_MIN: 25, AST_MAT_MAX: 45, AST_MINE_DMG: 6, SLOW_SHARE: .5, NEB_FIND: .6,
-    PLATE_HULL: 15, POWER: 6, POWER_COST: 5, SHIELD_PER: 6, CHARGE_MULT: 1.5, CHARGE_FLAGSHIP: 2, MOVE_COST: 2, BREAK_COST: 3, BANK_MAX: 3, SYS_FACTOR: 250, SYS_HULL_SHARE: .5, REPAIR_SYS: 10, REPAIR_SHIELD_DIV: 10, CRIT_AT: 8, DC_COST: 2, STAR_CHARGE: 20,
+    PLATE_HULL: 15, POWER: 6, POWER_COST: 5, SHIELD_PER: 6, CHARGE_MULT: 1.5, CHARGE_FLAGSHIP: 2, MOVE_COST: 2, BREAK_COST: 3, BANK_MAX: 3, SYS_FACTOR: 250, SYS_CAP: 40, ARM_PCT: [10, 20, 30], SYS_HULL_SHARE: .5, REPAIR_SYS: 10, REPAIR_EMERG: 25, EMERG_BELOW: 25, REPAIR_SHIELD_DIV: 10, CRIT_MIN: 8, CRIT_SCALE: 1.5, CRIT_MAX: 75, WARN_RISK: 10, DC_COST: 2, STAR_CHARGE: 20,
     FLEE_AT: .25, SURRENDER_AT: .3, SURRENDER_CHANCE: .5, SURR_CMD2: .05, SURR_CMD3: .1,
     /* Difficulty that rises by galaxy (values for galaxies 1 to 5; later galaxies use the last value). */
-    BEAM_BY_GALAXY: [1.0, 1.1, 1.35, 2.3, 2.8], GATE_GROWTH_BY_GALAXY: [.1, .1, .1, .3, .3],
+    BEAM_BY_GALAXY: [1.0, 1.1, 1.35, 1.6, 1.8], GATE_GROWTH_BY_GALAXY: [.1, .1, .1, .3, .3],
     DEPTH_HULL: .5, DEPTH_LOOT: .2, DEPTH_NUMBERS: .3,
     OFF_SHIFT: .08, OFF_XP2: 3, OFF_XP3: 8, OFF_INJURE: .35, OFF_LOSE: .03, OFF_LOSE_HURT: .2, INJURY_MIN: 4, INJURY_MAX: 8, MED_HEAL: 1, RECRUIT_COST: 30,
     CAP_GAIN: 150, BAY_GAIN: 2, ENG_SAVE: 8, ENG_RANGE: .4, SOL_GAIN: .25
@@ -466,7 +497,7 @@ button.act small.nohelp { opacity: .6; }
   var UPGRADES = [
     { id: "cap", cur: "m", n: "Reactor capacity", cost: [65, 125, 250], what: function () { return "+" + K.CAP_GAIN + " maximum energy"; } },
     { id: "bay", cur: "m", n: "Torpedo bay", cost: [65, 125, 190], what: function () { return "Carry " + K.BAY_GAIN + " more torpedoes"; } },
-    { id: "arm", cur: "m", n: "Armour", cost: [65, 125, 250], what: function () { return "Hits in battle and in asteroid fields do 1 less hull damage"; } },
+    { id: "arm", cur: "m", n: "Armour", cost: [65, 125, 250], what: function () { var n = Math.min(3, lvl("arm") + 1); return "Battle hits on the hull " + K.ARM_PCT[n - 1] + "% smaller; asteroid and encounter hits " + n + " less"; } },
     { id: "eng", cur: "m", n: "Engines", cost: [65, 125, 250], what: function () { return "Warp costs " + K.ENG_SAVE + " less energy a sector and reaches further"; } },
     { id: "sol", cur: "m", n: "Solar collectors", cost: [40, 75, 150], what: function () { return "+" + Math.round(K.SOL_GAIN * 100) + "% energy from every star"; } },
     { id: "out", cur: "f", n: "Reactor output", cost: [2, 3, 4], what: function () { return "+1 power each battle turn"; } },
@@ -754,10 +785,10 @@ button.act small.nohelp { opacity: .6; }
     fld(g, "Charged shot: dice multiplied by (Kethari ships)", "K.CHARGE_MULT", "dec"); fld(g, "Charged shot: dice multiplied by (flagship)", "K.CHARGE_FLAGSHIP", "dec");
     fld(g, "Reactor power a turn", "K.POWER"); fld(g, "Energy for each power point", "K.POWER_COST"); fld(g, "Damage absorbed by each shield point", "K.SHIELD_PER");
     fld(g, "Power to change range", "K.MOVE_COST"); fld(g, "Power to break away", "K.BREAK_COST"); fld(g, "Most power that can be banked", "K.BANK_MAX");
-    fld(g, "Hull lost in one hit that knocks out a system", "K.CRIT_AT", "die"); fld(g, "Power to repair one of your systems", "K.DC_COST"); fld(g, "Energy a turn when fighting close to a star", "K.STAR_CHARGE");
+    fld(g, "Smallest hit that can knock out a system, % of maximum hull", "K.CRIT_MIN"); fld(g, "Knock-out chance: hit as % of maximum hull, times", "K.CRIT_SCALE", "dec"); fld(g, "Highest knock-out chance, %", "K.CRIT_MAX"); fld(g, "Red warning when the chance a volley destroys the Explorer is at least, %", "K.WARN_RISK"); fld(g, "Power to repair one of your systems", "K.DC_COST"); fld(g, "Energy a turn when fighting close to a star", "K.STAR_CHARGE");
     g = "Battle: the enemy";
     fld(g, "Weapons and engines: damage divided by hull, times this, is the % lost", "K.SYS_FACTOR"); fld(g, "Kethari torpedo: number of dice", "TORP.0"); fld(g, "Kethari torpedo: die size", "TORP.1", "die"); fld(g, "Share of that damage that also hits the hull, %", "K.SYS_HULL_SHARE", "pct");
-    fld(g, "Repair to weapons or engines a turn, %", "K.REPAIR_SYS"); fld(g, "Shield repair a turn: hull divided by", "K.REPAIR_SHIELD_DIV", "die");
+    fld(g, "Repair to weapons or engines a turn, %", "K.REPAIR_SYS"); fld(g, "Most weapons or engines lost to one volley, %", "K.SYS_CAP"); [1, 2, 3].forEach(function (n) { fld(g, "Armour level " + n + ": battle hull damage cut, %", "K.ARM_PCT." + (n - 1)); }); fld(g, "Emergency weapons repair a turn, %", "K.REPAIR_EMERG"); fld(g, "Emergency repair when weapons are below, %", "K.EMERG_BELOW"); fld(g, "Shield repair a turn: hull divided by", "K.REPAIR_SHIELD_DIV", "die");
     [1, 2, 3, 4, 5].forEach(function (n) { fld(g, "Raiders, gunships, carriers and outposts: beam dice multiplied by, galaxy " + n, "K.BEAM_BY_GALAXY." + (n - 1), "dec"); });
     [1, 2, 3, 4, 5].forEach(function (n) { fld(g, "Gatekeeper: hull and shield growth a galaxy, %, galaxy " + n, "K.GATE_GROWTH_BY_GALAXY." + (n - 1), "pct"); });
     fld(g, "Hull left when a ship may flee, %", "K.FLEE_AT", "pct"); fld(g, "Hull left when surrender can be demanded, %", "K.SURRENDER_AT", "pct"); fld(g, "Chance it surrenders, %", "K.SURRENDER_CHANCE", "pct");
@@ -1267,7 +1298,13 @@ button.act small.nohelp { opacity: .6; }
   function moveCost(m) { var f = state.fight; if (f && f.evMove && (m === 1 || m === -1)) return 0; return (m === 2 ? K.BREAK_COST : m !== 0 ? K.MOVE_COST : 0) * (f && f.ter === "gravity" ? 2 : 1); }
   function used(a) { return moveCost(a.move) + a.sh + a.la + (a.torp ? 1 : 0) + (a.dc ? a.dc.length : 0) * K.DC_COST; }
 
-  function sysPct(f, dmg) { return Math.round(dmg / f.max * K.SYS_FACTOR); }
+  /* Weapons or engines lost to one volley: damage divided by its hull strength, times SYS_FACTOR, at most SYS_CAP (build 31). */
+  /* Armour in battle (build 31): hull damage after shields is cut by ARM_PCT for the armour level, rounding the cut down.
+     Asteroids, mining, scuttle blasts and encounters still take the flat armour level off. */
+  function afterArm(x) { var l = lvl("arm"); return l ? x - Math.floor(x * K.ARM_PCT[l - 1] / 100) : x; }
+  function sysPct(f, dmg) { return Math.min(K.SYS_CAP, Math.round(dmg / f.max * K.SYS_FACTOR)); }
+  /* Weapons repair this turn: emergency repair when they are badly damaged (build 31). */
+  function wRepair(f) { return f.w < K.EMERG_BELOW ? K.REPAIR_EMERG : K.REPAIR_SYS; }
   function roll(n, sides) { var t = 0; while (n-- > 0) t += 1 + rnd(sides); return t; }
   function dice(d) { return d[0] + "d" + d[1]; }
   function span(lo, hi) { return lo === hi ? "" + lo : lo + " to " + hi; }
@@ -1287,6 +1324,37 @@ button.act small.nohelp { opacity: .6; }
     return n > 0 ? [n, b[1]] : null;
   }
 
+  /* Incoming damage odds (build 31). The exact spread of the enemy's roll (plus the blast of our own torpedo at
+     close range), so the forecast can show the average hull loss and the real chance that a volley destroys the Explorer. */
+  var distCache = {};
+  function diceDist(n, sides) {
+    var key = n + "d" + sides; if (distCache[key]) return distCache[key];
+    var p = [1];
+    for (var i = 0; i < n; i++) { var q = []; for (var x = 0; x < p.length; x++) { if (!p[x]) continue; for (var v = 1; v <= sides; v++) q[x + v] = (q[x + v] || 0) + p[x] / sides; } p = q; }
+    for (var j = 0; j < p.length; j++) p[j] = p[j] || 0;
+    return (distCache[key] = p);
+  }
+  function incomingDist(d, blast) {
+    var p = d ? diceDist(d[0], d[1]) : [1];
+    if (!blast) return p;
+    var q = []; for (var x = 0; x < p.length; x++) for (var v = 1; v <= 8; v++) q[x + v] = (q[x + v] || 0) + p[x] / 8;
+    for (var j = 0; j < q.length; j++) q[j] = q[j] || 0;
+    return q;
+  }
+  /* Average hull loss and the chance of losing the ship, for a given shield absorption. Rocks (asteroid field, changing range) add 1d6 less the armour level. */
+  function lossOdds(dist, absorb, bump, hull) {
+    var arm = lvl("arm"), rocks = bump ? [1, 2, 3, 4, 5, 6].map(function (b) { return Math.max(0, b - arm); }) : [0], avg = 0, kill = 0;
+    for (var x = 0; x < dist.length; x++) {
+      if (!dist[x]) continue;
+      var base = afterArm(Math.max(0, x - absorb));
+      rocks.forEach(function (b) { var pr = dist[x] / rocks.length, t = base + b; avg += pr * t; if (t >= hull) kill += pr; });
+    }
+    return { avg: avg, kill: kill };
+  }
+  /* Plain words for the chance a volley destroys the Explorer. */
+  function riskWords(p) { return p >= .995 ? "certain to destroy the Explorer" : p >= .5 ? "likely to destroy the Explorer" : "about 1 in " + Math.max(2, Math.round(1 / p)) + " chance of destroying the Explorer"; }
+  function riskSay(p) { return p >= .995 ? "That volley will finish us." : p >= .5 ? "That volley will probably finish us." : "About 1 in " + Math.max(2, Math.round(1 / p)) + " chance that volley finishes us."; }
+
   /* The possible outcomes of this turn, given the current power settings. The dice are rolled on commit. */
   function forecast(f) {
     normFight(f);
@@ -1305,10 +1373,10 @@ button.act small.nohelp { opacity: .6; }
     var share = a.tg === "h" ? 1 : K.SYS_HULL_SHARE;
     var hLo = Math.floor(pLo * share) + (torpHits === 2 ? tLo : 0), hHi = Math.floor(pHi * share) + (torpHits ? tHi : 0);
     var iMin = (d ? d[0] : 0) + (blast ? 1 : 0), iMax = (d ? d[0] * d[1] : 0) + (blast ? 8 : 0);
-    var bump = f.ter === "asteroids" && a.move !== 0;
-    return { r: r, fr: fr, dice: d, ld: ld, soft: soft, blast: blast, absorb: absorb, arm: arm, iMin: iMin, iMax: iMax, bump: bump,
+    var bump = f.ter === "asteroids" && a.move !== 0, inDist = incomingDist(d, blast), odds = lossOdds(inDist, absorb, bump, state.hull);
+    return { inDist: inDist, lAvg: Math.round(odds.avg), lKill: odds.kill, r: r, fr: fr, dice: d, ld: ld, soft: soft, blast: blast, absorb: absorb, arm: arm, iMin: iMin, iMax: iMax, bump: bump,
       lLo: lLo, lHi: lHi, tLo: tLo, tHi: tHi, pLo: pLo, pHi: pHi, torpHits: torpHits, hLo: hLo, hHi: hHi,
-      lMin: Math.max(0, iMin - absorb - arm) + (bump ? Math.max(0, 1 - arm) : 0), lMax: Math.max(0, iMax - absorb - arm) + (bump ? Math.max(0, 6 - arm) : 0),
+      lMin: afterArm(Math.max(0, iMin - absorb)) + (bump ? Math.max(0, 1 - arm) : 0), lMax: afterArm(Math.max(0, iMax - absorb)) + (bump ? Math.max(0, 6 - arm) : 0),
       kill: hLo >= f.hp ? 2 : hHi >= f.hp ? 1 : 0, escape: a.move === 2, bank: Math.min(K.BANK_MAX, Math.max(0, powerCap() - used(a))) };
   }
 
@@ -1489,7 +1557,7 @@ button.act small.nohelp { opacity: .6; }
     if (a.tg === "w") f.w = Math.max(0, f.w - sysLoss); else if (a.tg === "e" && f.e !== null) f.e = Math.max(0, f.e - sysLoss);
     var out = torpHull + hullFromLasers;
     var inc = (fc.dice ? roll(fc.dice[0], fc.dice[1]) : 0) + (fc.blast ? roll(1, 8) : 0);
-    var loss = Math.max(0, inc - fc.absorb - arm), bump = fc.bump ? Math.max(0, roll(1, 6) - arm) : 0;
+    var loss = afterArm(Math.max(0, inc - fc.absorb)), bump = fc.bump ? Math.max(0, roll(1, 6) - arm) : 0;
     state.energy -= used(a) * K.POWER_COST;
     if (a.torp) state.torps--;
     if (f.intent === "torp" && !f.held && !f.silenced) f.torps--;
@@ -1504,10 +1572,12 @@ button.act small.nohelp { opacity: .6; }
     var line = (f.pre || "") + "Turn " + f.turn + ", " + RANGES[fc.fr].toLowerCase() + " range." + (a.la ? " Lasers " + las + (bits.length ? ": " + bits.join(", ") : "") + "." : "") +
       (a.torp ? (torpHull ? " Torpedo " + torp + " to its hull." : " Torpedo hit its shields, which lost " + torpSh + ".") : "") +
       (a.tg === "w" && past && f.w <= 0 ? " Its weapons are offline." : "") + (a.tg === "e" && past && f.e !== null && f.e < 50 ? " Its engines are out." : "") +
-      " Took " + inc + (inc > loss ? ", " + (arm ? "shields and armour" : "shields") + " absorbed " + (inc - loss) : "") + ", hull lost " + loss + "." +
+      " Took " + inc + (inc > loss ? ", " + (arm && inc - fc.absorb > loss ? "shields and armour" : "shields") + " absorbed " + (inc - loss) : "") + ", hull lost " + loss + "." +
       (fc.bump ? " Rocks cost another " + bump + " hull on the move." : "");
     /* A heavy hit can knock out one of the Explorer's own systems. */
-    if (loss >= K.CRIT_AT && state.hull > 0) {
+    /* The bigger the hit compared with the Explorer's maximum hull, the likelier it knocks out a system. */
+    var hitPct = loss / maxHull() * 100;
+    if (state.hull > 0 && hitPct >= K.CRIT_MIN && Math.random() * 100 < Math.min(K.CRIT_MAX, hitPct * K.CRIT_SCALE)) {
       var ok = ["la", "to", "en"].filter(function (k) { return !f.out[k]; });
       if (ok.length) { var hit = ok[rnd(ok.length)]; f.out[hit] = true; line += " The hit knocked out the " + OWN[hit] + "."; }
     }
@@ -1535,7 +1605,7 @@ button.act small.nohelp { opacity: .6; }
     f.silenced = f.w <= 0;
     var mend = "";
     if (f.repair === "s") { var up = Math.min(foe.shield - f.sh, Math.ceil(f.hp / K.REPAIR_SHIELD_DIV)); f.sh += up; mend = " It restored " + up + " shields."; }
-    else if (f.repair === "w") { f.w = Math.min(100, f.w + K.REPAIR_SYS); mend = " It repaired its weapons to " + f.w + "%."; }
+    else if (f.repair === "w") { var wr = wRepair(f); f.w = Math.min(100, f.w + wr); mend = (wr > K.REPAIR_SYS ? " Emergency repairs: it" : " It") + " repaired its weapons to " + f.w + "%."; }
     else if (f.repair === "e" && f.e !== null) { f.e = Math.min(100, f.e + K.REPAIR_SYS * (f.elite === "swift" ? 2 : 1)); mend = " It repaired its engines to " + f.e + "%."; }
     a.dc.forEach(function (k) { f.out[k] = false; });
     if (a.dc.length) mend += " Damage control restored the " + a.dc.map(function (k) { return OWN[k]; }).join(" and ") + ".";
@@ -1591,7 +1661,7 @@ button.act small.nohelp { opacity: .6; }
       return '<div class="step"><button type="button" data-f="' + fld + '" data-v="-1" aria-label="Less"' + (a[fld] < 1 ? " disabled" : "") + '>&minus;</button><output>' + a[fld] +
         '</output><button type="button" data-f="' + fld + '" data-v="1" aria-label="More"' + (free < 1 || off ? " disabled" : "") + ">+</button></div>";
     };
-    var mendText = f.repair === "s" ? "its shields, by up to " + Math.min(foe.shield - f.sh, Math.ceil(f.hp / K.REPAIR_SHIELD_DIV)) : f.repair === "w" ? "its weapons, by " + K.REPAIR_SYS + "%" : f.repair === "e" ? "its engines, by " + K.REPAIR_SYS * (f.elite === "swift" ? 2 : 1) + "%" : "";
+    var mendText = f.repair === "s" ? "its shields, by up to " + Math.min(foe.shield - f.sh, Math.ceil(f.hp / K.REPAIR_SHIELD_DIV)) : f.repair === "w" ? "its weapons, by " + K.REPAIR_SYS + "%" + (K.REPAIR_EMERG > K.REPAIR_SYS ? " (" + K.REPAIR_EMERG + "% if they are below " + K.EMERG_BELOW + "%)" : "") : f.repair === "e" ? "its engines, by " + K.REPAIR_SYS * (f.elite === "swift" ? 2 : 1) + "%" : "";
     var atk = f.held || (f.silenced && f.intent !== "flee") ? null : fc.dice;
     var rolls = atk ? " <b>Rolls " + dice(atk) + (f.intent === "torp" ? ", the same at any range." : " at " + RANGES[f.intent === "heavy" ? fc.r : f.range].toLowerCase() + " range.") + "</b>" : "";
     h = '<span class="label">Battle, turn ' + f.turn + '</span><div class="foehead"><h2><button type="button" class="foename' + (foeInfo ? " on" : "") + '" data-info="1" aria-expanded="' + foeInfo + '">' + f.name + '<i class="ico" aria-hidden="true">i</i></button></h2><span class="val">Hull ' + f.hp + "/" + f.max + "</span></div>" +
@@ -1629,14 +1699,14 @@ button.act small.nohelp { opacity: .6; }
         '<div class="step"><button type="button" class="wide' + (on ? " on" : "") + '" data-f="dc" data-v="' + k + '"' + (!on && free < K.DC_COST ? " disabled" : "") + ">" + (on ? "Repairing" : "Repair (" + K.DC_COST + ")") + "</button></div>";
     });
     /* Outcome first: what the Explorer deals and takes this turn. The rules behind the figures are in How to play. */
-    var danger = fc.lMax >= state.hull, deal;
+    var danger = fc.lKill * 100 >= K.WARN_RISK, deal;
     if (!a.la && !a.torp) deal = "Nothing this turn";
     else if (fc.pHi === 0 && !fc.torpHits) deal = a.torp ? "its shields knocked down, nothing to its hull" : "its shields take it all";
     else if (a.tg !== "h" && a.la) deal = "its " + TARGETS[a.tg] + " down <b>" + span(Math.min(100, sysPct(f, fc.pLo)), Math.min(100, sysPct(f, fc.pHi))) + "%</b>" + (fc.torpHits ? ", torpedo <b>" + span(fc.torpHits === 2 ? fc.tLo : 0, fc.tHi) + "</b> to its hull" : "");
 
     else deal = "<b>" + span(fc.hLo, fc.hHi) + "</b> to its hull";
     h += '</div><div class="outcome"><div><span class="olab">You deal</span>' + deal + (fc.kill ? ' <em class="good">' + (fc.kill === 2 ? "certain" : "could") + " destroy it</em>" : "") + "</div>" +
-      '<div' + (danger ? ' class="bad"' : "") + '><span class="olab">You take</span><b>' + span(fc.lMin, fc.lMax) + "</b> damage" + (danger ? ' <em class="bad">' + (fc.lMin >= state.hull ? "certain" : "could") + " destroy the Explorer</em>" : "") + "</div></div>" +
+      '<div' + (danger ? ' class="bad"' : "") + '><span class="olab">You take</span>' + (fc.lMax === 0 ? "<b>No</b> damage" : "<b>about " + Math.max(1, fc.lAvg) + "</b> damage") + (danger ? ', <em class="bad">' + riskWords(fc.lKill) + "</em>" : "") + "</div></div>" +
       '<div class="actions">' + boardBtn(f) + yieldBtn(f) +
       (f.last ? '<button type="button" class="act second" data-f="last">Same as last turn</button>' : "") +
       '<button type="button" class="act' + (danger ? " danger" : "") + '" data-f="go">' + (fc.escape ? "Break away" : u === 0 ? (fc.bank ? "Hold fire and bank power" : "Wait a turn") : "Commit turn") + "</button></div>" +
@@ -1674,16 +1744,16 @@ button.act small.nohelp { opacity: .6; }
   }
   function moveWord(m, r) { return (m < 0 ? "Close in to " : "Back off to ") + RANGES[r].toLowerCase(); }
   function advice(o, f, fc) {
-    var foe = foeNow(f.kind, f.elite), a = f.a, danger = fc.lMax >= state.hull, rng = RANGES[f.range].toLowerCase(), x, best;
+    var foe = foeNow(f.kind, f.elite), a = f.a, danger = fc.lKill * 100 >= K.WARN_RISK, rng = RANGES[f.range].toLowerCase(), x, best;
     if (o.role === "cmd") {
       if (danger && canDemand(f)) return { d: 1, t: lv(o, "Demand its surrender. Now.", "Make it surrender before it fires. Either way, that shot never comes.",
         "Make it surrender before it fires. Either way, that shot never comes. " + Math.round(surrenderChance(f) * 100) + "% it gives in.") };
       if (danger) return { d: 1, t: lv(o, "Not like this.", "Not like this. Get us out of its sights, then finish it.",
-        "Not like this. Its worst is " + fc.lMax + " and we have " + state.hull + ". Get us out of its sights, then finish it.") };
+        "Not like this. " + riskSay(fc.lKill) + " Get us out of its sights, then finish it.") };
       if (canDemand(f)) return { t: lv(o, "It's beaten. Demand its surrender.", "It's beaten. Demand its surrender and take the loot.",
         "It's beaten. Demand its surrender: " + Math.round(surrenderChance(f) * 100) + "% it gives in, and the loot is better.") };
       if (fc.kill) return { t: lv(o, "We can end this.", "One more volley ends this. Do it.", fc.kill === 2 ? "One more volley ends this. Do it. It cannot survive what you have set." : "One more volley ends this. Do it. The dice decide whether it goes this turn.") };
-      var ours = (fc.hLo + fc.hHi) / 2, theirs = (fc.lMin + fc.lMax) / 2;
+      var ours = (fc.hLo + fc.hHi) / 2, theirs = fc.lAvg;
       if (ours > 0 && theirs > 0 && state.hull / theirs < f.hp / ours) return { t: lv(o, "This trade favours them.", "We can't win this trade. Break off while we still can.",
         "We can't win this trade. At this rate it needs about " + Math.ceil(state.hull / theirs) + " turns to finish us, and we need " + Math.ceil(f.hp / ours) + ". Break off while we still can.") };
       if (f.hp >= f.max) return { t: lv(o, "Steady.", "Steady. Make the first blow count.") };
@@ -1699,7 +1769,7 @@ button.act small.nohelp { opacity: .6; }
           RANGES[fc.r] + " range is its kill zone. " + (best.m ? moveWord(best.m, best.r) : "Hold at " + RANGES[best.r].toLowerCase()) + ". Now. " + dice(now) + " becomes " + (best.d ? dice(best.d) : "nothing") + ".") };
       }
       if (danger) return { d: 1, t: lv(o, "This one's going to hurt.", "We can't dodge this volley. Raise shields" + (f.range === 2 && !f.out.en ? ", or break away" : "") + ".",
-        "We can't dodge this volley. Its worst is " + fc.lMax + " and we have " + state.hull + ". Raise shields" + (f.range === 2 && !f.out.en ? ", or break away" : "") + ".") };
+        "We can't dodge this volley. " + riskSay(fc.lKill) + " Raise shields" + (f.range === 2 && !f.out.en ? ", or break away" : "") + ".") };
       if (boardable(f)) return { t: lv(o, "It's dead in the water. We could board.", (f.e === null ? "It can't run. " : "Engines are out. ") + "Send my team across.",
         (f.e === null ? "It can't run. " : "Engines are out. ") + "Send my team across: " + Math.round(boardChance(f) * 100) + "% we take her.") };
       if (f.kind <= 3 && f.e !== null && f.e >= 50 && a.tg !== "e" && (f.intent === "flee" || f.hp <= f.max * .6))
@@ -1717,14 +1787,16 @@ button.act small.nohelp { opacity: .6; }
       if (down.length) { var k = down[0], pl = k === "la"; return { t: lv(o, "Something's knocked out. Damage control can fix it.",
         "The " + OWN[k] + (pl ? " are" : " is") + " down, but give me " + K.DC_COST + " power and she'll have " + (pl ? "them" : "it") + " back next turn.") }; }
       if (danger) {
-        var need = Math.ceil((fc.lMax - state.hull + 1 + fc.absorb) / shieldPer()), have = a.sh + (powerCap() - used(a));
+        /* Fewest shield points that bring the chance of losing the ship under the warning level. */
+        var have = a.sh + (powerCap() - used(a)), need = have + 1;
+        for (var k = a.sh; k <= have; k++) { if (lossOdds(fc.inDist, Math.floor(k * shieldPer() * (f.evShHalf ? .5 : 1)), fc.bump, state.hull).kill * 100 < K.WARN_RISK) { need = k; break; } }
         return { d: 1, t: lv(o, "I don't like this, Captain. She can't take a hit that big.", "Shields won't hold against that. Change range or get us out of here.",
           f.elite === "ace" && f.turn === 1 ? "Shields won't help against this first volley. Change range or get us out of here." :
-          need <= have ? "Shields won't hold as set. Put " + need + " into shields and she'll take the worst of it." : "Shields won't hold against that: she'd need " + need + " points and you have " + have + ". Change range or get us out of here.") };
+          need <= have ? "Shields won't hold as set. Put " + need + " into shields and she'll most likely hold." : "Shields won't hold against that: she'd need " + need + " points and you have " + have + ". Change range or get us out of here.") };
       }
       var left = state.energy - used(a) * K.POWER_COST;
       if (left < warpPer() * 4) return { t: lv(o, "Go easy on the power.", "Go easy on the power. That leaves us " + left + " energy.", "Go easy on the power. That leaves us " + left + " energy, about " + Math.floor(left / warpPer()) + " sectors of warp.") };
-      var spare = Math.min(a.sh, Math.floor((fc.absorb + fc.arm - fc.iMax - (fc.bump ? 6 : 0)) / shieldPer()));
+      var spare = Math.min(a.sh, Math.floor((fc.absorb - fc.iMax - (fc.bump ? 6 : 0)) / shieldPer()));
       if (spare > 0) return { t: lv(o, "You could spare some for the lasers.", "You could spare some shields for the lasers.", "You could spare " + spare + " shield point" + (spare > 1 ? "s" : "") + " for the lasers.") };
       return { t: "Power's balanced. She's happy." };
     }
@@ -2606,7 +2678,7 @@ button.act small.nohelp { opacity: .6; }
       "Battle starts at long range. The enemy's move for the turn is shown in the amber box <b>before</b> you choose, along with what it will repair afterwards.",
       "You have <b>" + power() + " power</b> a turn, each point costing " + K.POWER_COST + " energy. Split it between moving, shields, lasers, a torpedo and damage control. Unused power banks for next turn, up to " + K.BANK_MAX + ".",
       "<b>Shields</b>: each point absorbs " + shieldPer() + " damage this turn. <b>Lasers</b>: one die a point (pulse lasers roll 1d" + lt[0] + " close, 1d" + lt[1] + " medium, 1d" + lt[2] + " long); they hit its shields first. <b>Torpedo</b>: 1 power and big damage, the same at any range.",
-      "Aim lasers at its <b>hull</b>, or at its <b>weapons</b> or <b>engines</b> to cripple it (less hull damage). Engines below 50% cannot move.",
+      "Aim lasers at its <b>hull</b>, or at its <b>weapons</b> or <b>engines</b> to cripple it (less hull damage). Engines below 50% cannot move. One volley takes at most " + K.SYS_CAP + "% off its weapons or engines. Weapons knocked to 0% cannot fire the next round, but a ship with weapons below " + K.EMERG_BELOW + "% makes emergency repairs of " + K.REPAIR_EMERG + "% (otherwise " + K.REPAIR_SYS + "%).",
       "Torpedoes always strike the hull, whatever the lasers are aimed at. Piercing torpedoes pass through shields, but still only hit the hull.",
       "A torpedo that meets raised shields knocks them down instead of hitting the hull, and the shields stay down until the enemy repairs them. Lasers fire first, so a torpedo reaches the hull when the lasers clear the shields that turn; the forecast shows whether it will. Piercing torpedoes always reach the hull.",
       '<table class="wtab"><thead><tr><th></th><th>Shields up</th><th>Follows your aim</th></tr></thead><tbody>' +
@@ -2616,9 +2688,10 @@ button.act small.nohelp { opacity: .6; }
         "<tr><th>Piercing torpedoes</th><td>Go straight through</td><td>No: hull only</td></tr></tbody></table>",
       "Tip: piercing lasers are the best way to knock out engines while shields are up, for example to set up a boarding.",
       "Both sides fire at the range the turn starts at, then move. The exception is a <b>charged shot</b>: it fires at the range you end the turn at, so you can move out of its best range. A ship <b>closing in</b> fires half its dice, but chases at full fire if you back away. Changing range costs " + K.MOVE_COST + " power.",
-      "Before you commit, <b>You deal</b> and <b>You take</b> show the lowest and highest damage for the power you have set (after its shields, and after your shields and armour). If the worst case could destroy the Explorer, the figures and the Commit button turn red.",
+      "Before you commit, <b>You deal</b> and <b>You take</b> show what the power you have set is likely to do: the damage you deal (after its shields), and the average hull damage you take (after your shields and armour). If the chance that its volley destroys the Explorer is " + K.WARN_RISK + "% or more, You take and the Commit button turn red and show that chance.",
+      "<b>Armour</b> makes every battle hit on the hull smaller, after shields: " + K.ARM_PCT.join(" / ") + "% at levels 1 / 2 / 3. Outside battle (asteroids, mining, encounters) each level takes 1 point off a hit.",
       "<b>Ask an officer</b>: tap a portrait under the Commit button for advice from your commander, security, engineering or science officer. Higher levels give more specific advice, with figures at level 3. Medical and green officers do not advise, nor do injured ones. A red <b>!</b> means the next shot could destroy the Explorer and that officer has advice about it.",
-      "A hit of " + K.CRIT_AT + " or more can knock out your lasers, torpedo tube or engines. Damage control (" + K.DC_COST + " power) brings one back next turn.",
+      "A big hit can knock out your lasers, torpedo tube or engines. The bigger the hit compared with your maximum hull, the likelier: a hit of a quarter of your hull does it about " + Math.round(Math.min(K.CRIT_MAX, 25 * K.CRIT_SCALE)) + "% of the time, and hits under " + K.CRIT_MIN + "% of your hull never do. Damage control (" + K.DC_COST + " power) brings one back next turn.",
       "The battlefield matters: nebulae halve dice at long range, asteroid fields take a die off both sides, and a star recharges you." ]);
     h += sec("Battle: ending it", [
       "<b>Destroy it</b> for materials. <b>Break away</b> at long range (" + K.BREAK_COST + " power) to fall back to the last sector; it keeps its damage.",
@@ -2866,6 +2939,56 @@ button.act small.nohelp { opacity: .6; }
     }
     armed = false; this.textContent = "New game"; this.classList.remove("armed");
     state = newGame(); render();
+  });
+
+  /* ---------- Test start (for play-testing) ----------
+     A new voyage begun part-way through: the chosen galaxy, a ship upgraded to match and the story so far.
+     "Typical" follows the bots' buying order (materials and research) at about the rate bots reach each galaxy. */
+  var TS_MAT = ["arm", "cap", "L:heavy", "eng", "bay", "arm", "cap", "plate", "sol", "eng", "arm", "plate", "cap", "bay", "eng", "plate", "sol", "bay", "sol"];
+  var TS_RES = ["shd", "out", "las", "scn", "shd", "out", "las", "shd", "out", "las", "scn", "scn"];
+  var TS_BUYS = { typical: [[0, 0], [3, 2], [6, 4], [9, 6], [12, 8]], strong: [[0, 0], [5, 3], [9, 6], [13, 9], [16, 11]] };
+  var TS_NAMES = { bare: "bare", typical: "typical", strong: "strong", maxed: "maxed" };
+  function testStart(g, ship, story) {
+    state = newGame(); recOpen = false; crewOpen = false; helpOpen = false;
+    if (g > 1) {
+      state.depth = g; state.day = 1 + 45 * (g - 1); state.arrived = state.day; state.lastDay = state.day;
+      state.trait = TRAITS[rnd(TRAITS.length)].id;
+      var gg = makeGalaxy(g, state.trait);
+      state.grid = gg.grid; state.pos = gg.home; state.prev = gg.home; state.sel = null;
+      state.patrols = state.trait === "patrols" ? makePatrols(gg.home) : [];
+      state.raiders = makeRaiders(state.grid);
+      for (var p = 1; p < g && p <= arcParts(); p++) { state.arc.ch[p - 1] = story; state.arc.score += story; }
+      if (arcOpen(g)) placeSignal(state.grid, state.pos);
+    }
+    var bump = function (id) { if (lvl(id) < 3) state.up[id] = lvl(id) + 1; };
+    if (ship === "maxed") {
+      UPGRADES.forEach(function (u) { state.up[u.id] = 3; });
+      state.owned["L:heavy"] = 1; state.laser = "heavy"; state.owned["T:heavy"] = 1; state.torp = "heavy";
+    } else if (TS_BUYS[ship]) {
+      var n = TS_BUYS[ship][g - 1];
+      TS_MAT.slice(0, n[0]).forEach(function (id) { if (id === "L:heavy") { state.owned["L:heavy"] = 1; state.laser = "heavy"; } else bump(id); });
+      TS_RES.slice(0, n[1]).forEach(bump);
+    }
+    state.maxEnergy = K.START_ENERGY + K.CAP_GAIN * lvl("cap"); state.energy = state.maxEnergy;
+    state.hull = maxHull(); state.torps = torpMax(); state.mats = ship === "bare" ? 0 : 30 * (g - 1);
+    var offLvl = ship === "bare" ? 1 : ship === "maxed" ? 3 : ship === "strong" ? (g >= 4 ? 3 : g >= 2 ? 2 : 1) : (g >= 5 ? 3 : g >= 3 ? 2 : 1);
+    state.crew.forEach(function (o) { o.lvl = offLvl; o.xp = offLvl === 3 ? K.OFF_XP3 : offLvl === 2 ? K.OFF_XP2 : 0; });
+    var relics = ship === "bare" ? 0 : ship === "typical" ? Math.floor((g - 1) / 2) : g - 1, got = [];
+    for (var i = 0; i < relics; i++) got.push(giveRelic().replace("Relic found: ", ""));
+    state.log = [];
+    note("Test start: galaxy " + g + ", " + TS_NAMES[ship] + " ship, officers at level " + offLvl + (g > 1 ? ", story " + ["going badly", "steady", "going well"][story] + "." : "."));
+    var ups = UPGRADES.filter(function (u) { return lvl(u.id); }).map(function (u) { return u.n + " " + lvl(u.id); });
+    note("Upgrades: " + (ups.length ? ups.join(", ") : "none") + ". Lasers: " + laserType().n.toLowerCase() + ". Torpedoes: " + torpType().n.toLowerCase() + "." + (got.length ? " Relics: " + got.join(", ") + "." : ""));
+    if (g > 1) note("Galaxy trait: " + traitById(state.trait).n + ". " + traitAbout(traitById(state.trait)));
+    save(); render();
+  }
+  var tsArmed = false;
+  $("testBtn").addEventListener("click", function () { $("testPanel").hidden = false; tsArmed = false; $("tsGo").textContent = "Start test voyage"; });
+  $("tsClose").addEventListener("click", function () { $("testPanel").hidden = true; });
+  $("tsGo").addEventListener("click", function () {
+    if (!tsArmed) { tsArmed = true; this.textContent = "Tap again to abandon this voyage"; return; }
+    tsArmed = false; $("testPanel").hidden = true;
+    testStart(+$("tsGalaxy").value, $("tsShip").value, +$("tsStory").value);
   });
 
   /* ---------- Start-up ---------- */
