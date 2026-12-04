@@ -428,7 +428,7 @@ button.act small.nohelp { opacity: .6; }
   </div>
 
   <div class="foot">
-    <span>Build 31: fairer late-galaxy battles, percentage armour, average damage forecast</span>
+    <span>Build 32: the rallied flagship fleet</span>
     <span class="footbtns"><button id="soundBtn" type="button">Sound: all</button><button id="helpBtn" type="button">How to play</button><button id="recBtn" type="button">Record</button><button id="tuneBtn" type="button">Tuning</button><button id="testBtn" type="button" class="testbtn">Test start</button><button id="newGame" type="button">New game</button></span>
   </div>
 </div>
@@ -483,6 +483,10 @@ button.act small.nohelp { opacity: .6; }
     /* Story arcs: points needed for endings 2 to 5 (fewer points: ending 1), points lost for a missed chapter, and each ending's
        effect on the flagship: hull and shields multiplied by these (endings worst first). */
     ARC_TIERS: [2, 5, 7, 9], ARC_MISS: 1, ARC_HULL: [1.08, .94, .88, .78, .66], ARC_SHIELD: [1, .94, .66, .59, .55],
+    /* The rallied fleet: Kethari ships still alive in the last galaxy join the flagship. Shields added for each ship, ships
+       needed for one more beam die at each range, the most ships that count, and the days each kill in galaxies 4 and 5
+       pushes back the next alert rise. */
+    RALLY_SHIELD: 6, RALLY_DICE_PER: 2, RALLY_MAX: 8, RALLY_DELAY: 2,
     BASE_CAP: 1000, RAID_DMG0: 30, RAID_DMG1: 80, RAID_DMG2: 150, RAID_SHARE: .5, RAID_FROM_BY_GALAXY: [5, 4, 3, 2, 2], RELIEF_MATS: 25, RELIEF_HULL: 10, LAST_BASE_MIN: 100,
     AWAY_COST: 20, AST_MINES: 2, AST_MAT_MIN: 25, AST_MAT_MAX: 45, AST_MINE_DMG: 6, SLOW_SHARE: .5, NEB_FIND: .6,
     PLATE_HULL: 15, POWER: 6, POWER_COST: 5, SHIELD_PER: 6, CHARGE_MULT: 1.5, CHARGE_FLAGSHIP: 2, MOVE_COST: 2, BREAK_COST: 3, BANK_MAX: 3, SYS_FACTOR: 250, SYS_CAP: 40, ARM_PCT: [10, 20, 30], SYS_HULL_SHARE: .5, REPAIR_SYS: 10, REPAIR_EMERG: 25, EMERG_BELOW: 25, REPAIR_SHIELD_DIV: 10, CRIT_MIN: 8, CRIT_SCALE: 1.5, CRIT_MAX: 75, WARN_RISK: 10, DC_COST: 2, STAR_CHARGE: 20,
@@ -841,6 +845,11 @@ button.act small.nohelp { opacity: .6; }
       fld(g, "Ending " + (i + 1) + ", " + nm + ": flagship shields, % of normal", "K.ARC_SHIELD." + i, "pct");
     });
     fld(g, "Story points lost for a missed chapter", "K.ARC_MISS");
+    g = "Rallied flagship fleet";
+    fld(g, "Flagship shields added for each Kethari ship left in the last galaxy", "K.RALLY_SHIELD");
+    fld(g, "Ships needed for one more flagship beam die at each range", "K.RALLY_DICE_PER", "die");
+    fld(g, "Most ships that count", "K.RALLY_MAX");
+    fld(g, "Days each Kethari ship beaten in galaxies 4 and 5 delays the next alert rise", "K.RALLY_DELAY");
     g = "Deeper galaxies";
     fld(g, "Kethari hull increase a galaxy, %", "K.DEPTH_HULL", "pct"); fld(g, "Loot increase a galaxy, %", "K.DEPTH_LOOT", "pct"); fld(g, "More Kethari a galaxy, %", "K.DEPTH_NUMBERS", "pct");
     g = "Upgrade costs";
@@ -933,10 +942,31 @@ button.act small.nohelp { opacity: .6; }
   function byGalaxy(list, depth) { return list[Math.max(0, Math.min(list.length, depth || 1) - 1)]; }
   function raidFrom() { return byGalaxy(K.RAID_FROM_BY_GALAXY, (state && state.depth) || 1); }
   function foeAt(kind, depth) {
-    if (kind === 5 && state && state.arc && typeof state.arc.ending === "number") {
-      var fa = foeAt0(kind, depth); fa.shield = Math.round(fa.shield * K.ARC_SHIELD[state.arc.ending]); return fa;
-    }
-    return foeAt0(kind, depth);
+    if (kind !== 5) return foeAt0(kind, depth);
+    var fa = foeAt0(kind, depth);
+    if (state && state.arc && typeof state.arc.ending === "number") fa.shield = Math.round(fa.shield * K.ARC_SHIELD[state.arc.ending]);
+    /* The rallied fleet: extra shields for each ship, and an extra beam die at each range for every two. */
+    var rb = rallyBoost();
+    if (rb.n) { fa.shield += rb.sh; fa.beam = fa.beam.map(function (x) { return [x[0] + rb.dice, x[1]]; }); fa.rally = rb.n; }
+    return fa;
+  }
+  /* The rallied fleet: Kethari ships still alive in the flagship's galaxy (on the chart, raiders and reinforcements,
+     patrols and the hunter; not outposts), up to K.RALLY_MAX. */
+  function rallyCount() {
+    var s = state; if (!s || !s.grid || s.depth !== K.GALAXIES) return 0;
+    var n = 0; s.grid.forEach(function (c) { if (c.t === "kethari" && c.kind <= 2) n++; });
+    n += (s.raiders || []).length + (s.patrols || []).length + (s.hunter ? 1 : 0);
+    return n;
+  }
+  function rallyBoost() {
+    var n = Math.min(K.RALLY_MAX, rallyCount());
+    return { n: n, sh: n * K.RALLY_SHIELD, dice: K.RALLY_DICE_PER > 0 ? Math.floor(n / K.RALLY_DICE_PER) : 0 };
+  }
+  function rallyText() {
+    var rb = rallyBoost(), all = rallyCount();
+    if (!rb.n) return "No Kethari ships are left in this galaxy to rally to the flagship.";
+    return "The Dominion fleet has rallied: " + all + " ship" + (all > 1 ? "s" : "") + (all > rb.n ? " (" + rb.n + " count)" : "") + ". The flagship gains " + rb.sh + " shields" +
+      (rb.dice ? " and " + rb.dice + " beam di" + (rb.dice > 1 ? "ce" : "e") + " at each range" : "") + ".";
   }
   function foeAt0(kind, depth) {
     var b = FOES[kind], d = kind === 5 ? 0 : depth - 1, extra = Math.floor(d / 2);
@@ -1014,7 +1044,7 @@ button.act small.nohelp { opacity: .6; }
     var g = makeGalaxy(1), grid = g.grid, home = g.home, arc = newArc();
     placeSignal(grid, home);
     return {
-      v: 6, depth: 1, foundTotal: 0, up: {}, yard: false, codes: false, arrived: 1, alertLevel: 0, lastDay: 1, hunter: null,
+      v: 6, depth: 1, foundTotal: 0, up: {}, yard: false, codes: false, arrived: 1, alertLevel: 0, alertDelay: 0, lastDay: 1, hunter: null,
       killsBy: [0, 0, 0, 0, 0, 0], chartedTotal: 0, encDone: 0, won: false, wonDay: 0, endless: false,
       laser: "pulse", torp: "proton", owned: { "L:pulse": 1, "T:proton": 1 }, vid: "v" + Date.now().toString(36) + rnd(1e6).toString(36),
       crew: newCrew(), relics: [], trait: null, patrols: [], raiders: makeRaiders(grid), job: null,
@@ -1060,7 +1090,7 @@ button.act small.nohelp { opacity: .6; }
       case "asteroids": return ["Asteroid field", "Tumbling rock, rich in ore. Entering it damages the hull; a slow approach halves the damage and takes a day longer." + (charges(c, K.AST_MINES) > 0 ? " It can be mined " + charges(c, K.AST_MINES) + " more time" + (charges(c, K.AST_MINES) > 1 ? "s." : ".") : " Mined out.")];
       case "base": return ["Starbase", "A friendly dock. Recharging is free, up to " + baseCap(c) + " energy a visit" + (baseCap(c) < K.BASE_CAP ? " (damaged by raids)" : "") + ". Repairs and torpedoes are paid for in materials, and the shipyard fits upgrades and new weapons." + (raidersAt(i).length ? " It is under attack." : "")];
       case "gate": return ["Jump gate", !c.guard ? "The gate stands open. Beyond it is the next galaxy, where the Kethari are stronger. The ship keeps everything it has. There is no way back."
-        : gateKind(state.depth) === 5 ? "The last gate, held by the Dominion flagship. Destroy the flagship to win the voyage."
+        : gateKind(state.depth) === 5 ? "The last gate, held by the Dominion flagship. Destroy the flagship to win the voyage. " + rallyText()
         : "The way to the next galaxy, held by a Kethari gatekeeper. Destroy it, or slip past with gate codes. The outpost in this galaxy carries them."];
       case "anomaly": return ["Anomaly", c.charges > 0 ? "Unexplained readings. Something will happen here." : "Investigated and logged."];
       case "signal": return ["Story signal", c.charges > 0 && state.arc ? arcById(state.arc.id).title + ", part " + Math.min(state.depth, 5) + " of 5. " + arcById(state.arc.id).about +
@@ -1397,6 +1427,8 @@ button.act small.nohelp { opacity: .6; }
     if (how === "boarded") { state.boarded = (state.boarded || 0) + 1; if (f.kind === 3) state.outpostBoarded = true; }
     if (f.elite) state.elitesBeaten = (state.elitesBeaten || 0) + 1;
     if (f.patrol !== undefined) state.patrolsBeaten = (state.patrolsBeaten || 0) + 1;
+    /* Galaxies 4 and 5: each Kethari ship beaten pushes the next alert rise back. */
+    if (!f.gate && (state.depth === K.GALAXIES - 1 || state.depth === K.GALAXIES)) state.alertDelay = (state.alertDelay || 0) + K.RALLY_DELAY;
     if (state.hull > 0 && state.hull <= 5) state.closeCall = true;
     if (f.kind === 3 && !state.codes && how !== "scuttled") { state.codes = true; extra = " Gate codes recovered from its computers."; }
     if (f.gate && f.kind !== 5) extra = " The jump gate stands open.";
@@ -1671,7 +1703,9 @@ button.act small.nohelp { opacity: .6; }
       battleSvg(f) +
       '<div class="foeinfo' + (foeInfo ? " on" : "") + '"><span class="label">Its weapons</span><p>Beams <b>' + dice(foe.beam[0]) + "</b> close, <b>" + dice(foe.beam[1]) + "</b> medium, <b>" + dice(foe.beam[2]) + "</b> long. " +
       (foe.torps ? "Torpedoes <b>" + dice(TORP) + "</b>, " + f.torps + " left." : "No torpedoes.") +
-      (f.w < 100 && f.w > 0 ? " With weapons at " + f.w + "% it rolls fewer beam dice." : "") + "</p><p>" + foe.about + "</p></div>" +
+      (f.w < 100 && f.w > 0 ? " With weapons at " + f.w + "% it rolls fewer beam dice." : "") + "</p>" +
+      (foe.rally ? "<p><b>Rallied fleet:</b> " + foe.rally + " ship" + (foe.rally > 1 ? "s" : "") + " add " + foe.rally * K.RALLY_SHIELD + " shields" + (Math.floor(foe.rally / K.RALLY_DICE_PER) ? " and " + Math.floor(foe.rally / K.RALLY_DICE_PER) + " beam di" + (Math.floor(foe.rally / K.RALLY_DICE_PER) > 1 ? "ce" : "e") + " at each range" : "") + " (included above).</p>" : "") +
+      "<p>" + foe.about + "</p></div>" +
       '<div class="meline"><b>Explorer</b><span><i>En</i> ' + state.energy + "/" + state.maxEnergy + "</span><span><i>Hull</i> " + state.hull + "/" + maxHull() + "</span><span><i>Torps</i> " + state.torps + "</span></div>" +
       (f.ter !== "open" ? "<p><b>" + TERRAIN[f.ter][0] + ".</b> " + (f.ter === "star" ? "The Explorer gains " + K.STAR_CHARGE + " energy every turn." : TERRAIN[f.ter][1]) + "</p>" : "") +
       (f.event && f.event.stage === 0 ? "" : (f.evNote ? '<div class="intent event' + (f.evNote.who ? " hasp" : "") + '">' + (f.evNote.who ? picImg(officer(f.evNote.who), "pt-s") : "") + '<div class="pbody"><span class="label">' + f.evNote.title + "</span>" + f.evNote.text +
@@ -2274,6 +2308,8 @@ button.act small.nohelp { opacity: .6; }
     if (hp) fx.push(["Flagship hull " + (hp > 0 ? "+" : "−") + Math.abs(hp) + "%", hp > 0 ? "down" : "up"]);
     if (sh) fx.push(["Flagship shields " + (sh > 0 ? "+" : "−") + Math.abs(sh) + "%", sh > 0 ? "down" : "up"]);
     if (!fx.length) fx.push(["No change to the flagship", ""]);
+    var rb = rallyBoost();
+    if (rb.n) fx.push(["Fleet rallied: " + rallyCount() + " ship" + (rallyCount() > 1 ? "s" : "") + ", shields +" + rb.sh + (rb.dice ? ", beams +" + rb.dice + " di" + (rb.dice > 1 ? "ce" : "e") : ""), "down"]);
     var last = state.arc.ids[state.arc.ids.length - 1];
     state.enc = { ending: true, stage: 1, id: last || a.chapters[0].id, title: e.title, text: e.text, fx: fx, fight: null };
     note("Story: " + a.title + ". The ending: " + e.title + ".");
@@ -2470,7 +2506,7 @@ button.act small.nohelp { opacity: .6; }
     if (state.arc) arcMiss(state.depth);
     state.chartedTotal += state.grid.filter(function (c) { return c.known; }).length;
     state.energy -= K.GATE_COST; state.day++; state.depth++; sfx("gate");
-    state.codes = false; state.arrived = state.day; state.lastDay = state.day; state.alertLevel = 0; state.hunter = null;
+    state.codes = false; state.arrived = state.day; state.lastDay = state.day; state.alertLevel = 0; state.alertDelay = 0; state.hunter = null;
     var choices = TRAITS.filter(function (t) { return t.id !== state.trait; });
     state.trait = choices[rnd(choices.length)].id;
     var g = makeGalaxy(state.depth, state.trait), tr = traitById(state.trait);
@@ -2487,7 +2523,7 @@ button.act small.nohelp { opacity: .6; }
   function engage() {
     var c = here(); if (state.over || c.t !== "gate" || !c.guard) return;
     if (gateKind(state.depth) === 5 && state.arc && state.arc.ending === null) { arcEnding(c); return; }
-    note("The Explorer turned to face the " + foeNow(gateKind(state.depth)).n + " at the gate.");
+    note("The Explorer turned to face the " + foeNow(gateKind(state.depth)).n + " at the gate." + (gateKind(state.depth) === 5 ? " " + rallyText() : ""));
     startFight({ kind: gateKind(state.depth), hp: c.ghp });
     state.fight.gate = true;
   }
@@ -2511,10 +2547,12 @@ button.act small.nohelp { opacity: .6; }
     }
     note(msg); sfx("bad", .2);
   }
+  /* Days counted toward the alert: days in this galaxy, less any delay earned by beating Kethari in galaxies 4 and 5. */
+  function alertClock() { return Math.max(0, state.day - state.arrived - (state.alertDelay || 0)); }
   function alertCheck() {
     var s = state; if (s.over || s.fight || s.enc) return;
     var passed = Math.max(0, s.day - s.lastDay); s.lastDay = s.day;
-    var level = Math.floor(Math.max(0, s.day - s.arrived) / alertDays());
+    var level = Math.floor(alertClock() / alertDays());
     var hunting = !!s.hunter;
     while (s.alertLevel < level) { s.alertLevel++; reinforce(s.alertLevel); }
     if (movePatrols(passed)) return;
@@ -2706,7 +2744,9 @@ button.act small.nohelp { opacity: .6; }
       "Outposts hold gate codes. Destroy or board one, or find codes in some encounters, to slip past a gatekeeper.",
       "From galaxy " + K.ELITE_FROM + ", some Kethari are <b>elite</b> (amber outline): tougher, with more loot and a good chance of a relic.",
       "From alert " + raidFrom() + " in this galaxy (later in the first galaxies), Kethari <b>raiders</b> (a red pennant on the chart) move one sector a day toward the nearest starbase and attack it. Each day under attack permanently lowers how much energy the starbase can give you; at zero it is destroyed, except the last one in a galaxy. Beat the raider at the starbase and its crew will reward you.",
-      "Jumping to the next galaxy resets the alert and loses the hunter. Each galaxy after the first has a <b>trait</b>, shown under the alert, that changes what you will find." ]);
+      "Jumping to the next galaxy resets the alert and loses the hunter. Each galaxy after the first has a <b>trait</b>, shown under the alert, that changes what you will find.",
+      "In galaxies " + (K.GALAXIES - 1) + " and " + K.GALAXIES + ", each Kethari ship you destroy, capture or board pushes the next alert rise back " + K.RALLY_DELAY + " day" + (K.RALLY_DELAY === 1 ? "" : "s") + ".",
+      "<b>The rallied fleet.</b> When you attack the flagship, every Kethari ship still alive in the last galaxy rallies to it: ships on the chart, raiders, reinforcements, patrols and the hunter (outposts do not count). Each adds " + K.RALLY_SHIELD + " shields, and every " + K.RALLY_DICE_PER + " add one beam die at each range, counting at most " + K.RALLY_MAX + " ships. The gate shows how many have rallied, and so does the flagship's weapons panel. Thin out the fleet before you attack." ]);
     h += sec("The story", [
       "Each voyage follows one story in five chapters, one in each galaxy. Find the <b>story signal</b> (a gold star, charted from the start) and play its chapter before you leave the galaxy. A missed chapter sets the story back.",
       "How each chapter goes decides the next one. The story's end changes the battle with the Dominion flagship: from a forewarned flagship with extra armour, to allies who strike it before you arrive.",
@@ -2747,7 +2787,7 @@ button.act small.nohelp { opacity: .6; }
     if (c.t === "gate") {
       var last = gateKind(s.depth) === 5, poor = s.energy < K.GATE_COST;
       if (c.guard) {
-        a.push(["engage", last ? "Attack the flagship" : "Attack the gatekeeper", "Starts a battle. It has " + c.ghp + " hull"]);
+        a.push(["engage", last ? "Attack the flagship" : "Attack the gatekeeper", "Starts a battle. It has " + c.ghp + " hull" + (last && rallyBoost().n ? ". Fleet rallied: " + rallyCount() + " ship" + (rallyCount() > 1 ? "s" : "") : "")]);
         if (!last) a.push(["jump", gateArmed ? "Tap again to leave this galaxy" : "Slip past with gate codes", !s.codes ? "You have no gate codes" : poor ? "Not enough energy" : K.GATE_COST + " energy. There is no way back", !s.codes || poor]);
       } else a.push(["jump", gateArmed ? "Tap again to leave this galaxy" : "Enter the jump gate", poor ? "Not enough energy" : K.GATE_COST + " energy. There is no way back", poor]);
     }
@@ -2773,7 +2813,7 @@ button.act small.nohelp { opacity: .6; }
     alertCheck();
     var s = state, i, html = "";
     $("date").textContent = "Galaxy " + s.depth + (s.endless || s.depth > K.GALAXIES ? "" : " of " + K.GALAXIES) + ", day " + s.day;
-    var toNext = alertDays() - (Math.max(0, s.day - s.arrived) % alertDays());
+    var toNext = Math.max(1, (s.alertLevel + 1) * alertDays() - alertClock());
     $("alert").textContent = "Alert " + s.alertLevel + ", rising in " + toNext + " day" + (toNext > 1 ? "s" : "") + (s.codes ? ". Gate codes held" : "");
     $("alert").classList.toggle("hot", s.alertLevel >= 3);
     var trn = traitById(s.trait); $("traitline").textContent = trn ? trn.n : ""; $("traitline").hidden = !trn;
