@@ -428,7 +428,7 @@ button.act small.nohelp { opacity: .6; }
   </div>
 
   <div class="foot">
-    <span>Build 32: the rallied flagship fleet</span>
+    <span>Build 33: hidden story signals</span>
     <span class="footbtns"><button id="soundBtn" type="button">Sound: all</button><button id="helpBtn" type="button">How to play</button><button id="recBtn" type="button">Record</button><button id="tuneBtn" type="button">Tuning</button><button id="testBtn" type="button" class="testbtn">Test start</button><button id="newGame" type="button">New game</button></span>
   </div>
 </div>
@@ -1093,8 +1093,7 @@ button.act small.nohelp { opacity: .6; }
         : gateKind(state.depth) === 5 ? "The last gate, held by the Dominion flagship. Destroy the flagship to win the voyage. " + rallyText()
         : "The way to the next galaxy, held by a Kethari gatekeeper. Destroy it, or slip past with gate codes. The outpost in this galaxy carries them."];
       case "anomaly": return ["Anomaly", c.charges > 0 ? "Unexplained readings. Something will happen here." : "Investigated and logged."];
-      case "signal": return ["Story signal", c.charges > 0 && state.arc ? arcById(state.arc.id).title + ", part " + Math.min(state.depth, 5) + " of 5. " + arcById(state.arc.id).about +
-        " Play it before you " + (state.depth >= K.GALAXIES ? "face the flagship" : "leave this galaxy") + ", or the story suffers." : "The story has moved on from here."];
+      case "signal": return ["Story signal", c.charges > 0 ? "A faint, deliberate signal. Something is waiting here." : "The story has moved on from here."];
       default: return ["Open space", "Nothing on sensors."];
     }
   }
@@ -2284,7 +2283,7 @@ button.act small.nohelp { opacity: .6; }
   function arcOpen(part) { return !!state.arc && part <= arcParts() && state.arc.ch[part - 1] === undefined; }
   function placeSignal(grid, home) {
     var open = []; grid.forEach(function (c, i) { if (c.t === "empty" && dist(i, home) >= 2) open.push(i); });
-    if (open.length) grid[open[rnd(open.length)]] = { t: "signal", known: true, visited: false, charges: 1 };
+    if (open.length) grid[open[rnd(open.length)]] = { t: "signal", known: false, visited: false, charges: 1 };   /* hidden until scanned or explored (build 33) */
   }
   function arcMiss(part) {
     if (!arcOpen(part)) return;
@@ -2324,7 +2323,7 @@ button.act small.nohelp { opacity: .6; }
       played++;
       h += "<li>Part " + (i + 1) + ": " + (r === "missed" ? "missed" : !id ? "before this voyage's story began" : encById(id).title + ". " + ARC_WORDS[r + 1] + ".") + "</li>";
     });
-    if (!played) h += "<li>Not started. Find the story signal on the chart.</li>";
+    if (!played) h += "<li>Not started.</li>";
     h += "</ul>";
     if (typeof state.arc.ending === "number") h += "<p>The ending: <b>" + a.endings[state.arc.ending].title + "</b>.</p>";
     else if (played) h += "<p>" + (state.arc.score >= played ? "The story is going well." : "The story is going badly.") + "</p>";
@@ -2748,7 +2747,7 @@ button.act small.nohelp { opacity: .6; }
       "In galaxies " + (K.GALAXIES - 1) + " and " + K.GALAXIES + ", each Kethari ship you destroy, capture or board pushes the next alert rise back " + K.RALLY_DELAY + " day" + (K.RALLY_DELAY === 1 ? "" : "s") + ".",
       "<b>The rallied fleet.</b> When you attack the flagship, every Kethari ship still alive in the last galaxy rallies to it: ships on the chart, raiders, reinforcements, patrols and the hunter (outposts do not count). Each adds " + K.RALLY_SHIELD + " shields, and every " + K.RALLY_DICE_PER + " add one beam die at each range, counting at most " + K.RALLY_MAX + " ships. The gate shows how many have rallied, and so does the flagship's weapons panel. Thin out the fleet before you attack." ]);
     h += sec("The story", [
-      "Each voyage follows one story in five chapters, one in each galaxy. Find the <b>story signal</b> (a gold star, charted from the start) and play its chapter before you leave the galaxy. A missed chapter sets the story back.",
+      "Each voyage follows one story in five chapters, one in each galaxy. Somewhere in each galaxy is a <b>story signal</b> (a gold star). It is not on the chart: scan and explore to find it, and play its chapter before you leave the galaxy. A missed chapter sets the story back.",
       "How each chapter goes decides the next one. The story's end changes the battle with the Dominion flagship: from a forewarned flagship with extra armour, to allies who strike it before you arrive.",
       "<b>Record</b> shows the story so far." ]);
     h += sec("Growing the ship", [
